@@ -9,7 +9,7 @@ const root = realpathSync(fileURLToPath(new URL('../dist/',import.meta.url)));
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.mp3':'audio/mpeg','.glb':'model/gltf-binary',
   '.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
-const port = Number(process.env.PORT || 5213);
+const port = Number(process.env.PORT || 5214);
 const host = process.argv.includes('--lan') ? '0.0.0.0' : '127.0.0.1';
 const server=createServer((req,res)=>{
   const fail = n => res.writeHead(n).end();

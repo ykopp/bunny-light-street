@@ -60,7 +60,7 @@
 
 ## 启动
 
-建议使用 Node.js 22.12 或更新版本。Mac 在可信家庭网络内可双击“启动光波大街.command”，窗口显示同一网络的访问地址。沿用原来的设备、浏览器和完整网址可读取原存档。其余平台运行 `npm ci`、`npm run build` 和 `npm start`，打开 http://localhost:5213/ 。按 Control+C 停止。默认仅本机可访问，家庭共享使用 `npm start -- --lan`。开发调试用 `npm run dev`，不要将开发服务暴露给网络。
+建议使用 Node.js 22.12 或更新版本。Mac 在可信家庭网络内可双击“启动小兔光波大街.command”，窗口显示同一网络的访问地址。沿用原来的设备、浏览器和完整网址可读取原存档。其余平台运行 `npm ci`、`npm run build` 和 `npm start`，打开 http://localhost:5214/ 。按 Control+C 停止。默认仅本机可访问，家庭共享使用 `npm start -- --lan`。开发调试用 `npm run dev`，不要将开发服务暴露给网络。
 
 ## 资源和检查
 
