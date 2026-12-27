@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local review artifacts and environment files
+/检查记录/
+/光波小样.gif
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+*.tar.gz
+*.log
+.npmrc
+/playwright-report/
+/test-results/
+/coverage/
+/artifacts/
+/releases/

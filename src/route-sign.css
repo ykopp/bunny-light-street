@@ -1,0 +1,85 @@
+/* A tiny street map. Each shop uses the same silhouette, independent of its question. */
+.route-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 5px 12px 5px 15px;
+  border: 2px solid #fffbef;
+  border-radius: 20px;
+  pointer-events: none;
+}
+#route-title {
+  color: #355b4a;
+  font-size: clamp(13px, 1.8vw, 16px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+#route-stops { display: inline-flex; align-items: flex-end; gap: 7px; }
+.route-shop {
+  --wall: #eee8d5;
+  --trim: #877f69;
+  position: relative;
+  display: inline-block;
+  width: 24px;
+  height: 26px;
+}
+.route-shop::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 9px;
+  clip-path: polygon(15% 0, 85% 0, 100% 78%, 100% 100%, 0 100%, 0 78%);
+  background: var(--trim);
+}
+.route-shop::after {
+  content: "";
+  position: absolute;
+  left: 2px; right: 2px; top: 9px; bottom: 1px;
+  border: 1.5px solid var(--trim);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background: var(--wall);
+}
+.route-door {
+  position: absolute;
+  z-index: 1;
+  left: 9px; bottom: 2px;
+  width: 6px; height: 10px;
+  border: 1.5px solid var(--trim);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.route-shop[data-state="current"] { --trim: #3f5b49; --wall: #ffdf9e; }
+.route-shop[data-state="current"] .route-door {
+  bottom: 6px; left: 7px;
+  width: 4px; height: 6px;
+  border: 0;
+  border-radius: 65%;
+  background: #3f5b49;
+  box-shadow: 0 4px 0 -1px #3f5b49;
+  transform: rotate(-18deg);
+}
+.route-shop[data-state="current"] .route-door::after {
+  content: "";
+  position: absolute;
+  left: 7px; top: -2px;
+  width: 4px; height: 6px;
+  border-radius: 65%; background: inherit;
+  box-shadow: inherit; transform: rotate(30deg);
+}
+.route-shop[data-state="done"] { --trim: #386651; --wall: #42765b; }
+.route-shop[data-state="done"] .route-door {
+  left: 9px; bottom: 6px;
+  width: 6px; height: 10px;
+  border: solid #fff9d9; border-width: 0 2px 2px 0; border-radius: 0;
+  transform: rotate(43deg);
+}
+@media (max-width: 420px) {
+  .route-sign { gap: 6px; padding-left: 10px; padding-right: 8px; }
+  #route-stops { gap: 4px; }
+}
+@media (max-width: 460px) {
+  .route-sign { flex-direction: column; align-items: flex-start; gap: 2px; padding: 3px 9px 5px; border-radius: 15px; }
+  #route-title { font-size: 12px; line-height: 1.25; }
+}
