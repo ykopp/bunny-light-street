@@ -4,14 +4,24 @@ import {createReadStream, realpathSync, statSync} from 'node:fs';
 import {join, extname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pipeline} from 'node:stream';
+import {webPolicy} from './policy.mjs';
 
-const root = realpathSync(fileURLToPath(new URL('../dist/',import.meta.url)));
+let root;
+try {
+  root = realpathSync(fileURLToPath(new URL('../dist/',import.meta.url)));
+  if (!statSync(join(root,'index.html')).isFile()) throw new Error();
+} catch {
+  console.error('缺少游戏网页。源码版请先运行 npm run build，试玩版请完整解压。');
+  process.exit(1);
+}
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.mp3':'audio/mpeg','.glb':'model/gltf-binary',
   '.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
 const port = Number(process.env.PORT || 5214);
 const host = process.argv.includes('--lan') ? '0.0.0.0' : '127.0.0.1';
 const server=createServer((req,res)=>{
+  res.setHeader('Content-Security-Policy',webPolicy+"; frame-ancestors 'none'");
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   const fail = n => res.writeHead(n).end();
   if (!['GET','HEAD'].includes(req.method)) return fail(405);
   const path = req.url.split('?')[0];
@@ -52,5 +62,9 @@ const server=createServer((req,res)=>{
   if(req.method==='HEAD') return res.end();
   pipeline(createReadStream(file,{start,end}),res,()=>{});
 });
-server.on('error',error=>{ console.error('无法启动光波大街',error.code); process.exitCode=1; });
+server.on('error',error=>{
+  console.error(error.code==='EADDRINUSE' ? '端口已占用，请先在原窗口按 Control+C 停止旧服务。' : '无法启动光波大街 '+error.code);
+  process.exitCode=1;
+});
+if (host==='0.0.0.0') console.log('已允许局域网设备访问。请仅在可信网络使用，按 Control+C 停止。');
 server.listen(port,host,()=>console.log('光波大街已启动 http://localhost:'+server.address().port+'/'));

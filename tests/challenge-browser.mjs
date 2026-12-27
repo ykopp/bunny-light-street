@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright-core';
+import {openChrome} from './chrome.mjs';
 import {build, preview} from 'vite';
 
 // Use independent answers and isolated saves, so a wrong solution in the game cannot pass by construction.
@@ -226,10 +226,7 @@ try {
   await build(config);
   server=await preview({...config,preview:{host:'127.0.0.1',port:5246,strictPort:true,open:false}});
   url='http://127.0.0.1:'+server.httpServer.address().port;
-  browserServer=await chromium.launchServer({channel:'chrome',args:['--enable-unsafe-swiftshader']});
-  const chrome=browserServer.process();
-  if (process.platform==='darwin') chrome.once('exit',()=>{chrome.stdout?.destroy();chrome.stderr?.destroy();});
-  browser=await chromium.connect(browserServer.wsEndpoint());
+  ({browser,browserServer}=await openChrome());
   const files = await readdir(config.build.outDir,{recursive:true,withFileTypes:true});
   const hashes=[];
   for (const entry of files.filter(f=>f.isFile())) {

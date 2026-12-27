@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright-core';
+import {openChrome} from './chrome.mjs';
 import {build, preview} from 'vite';
 import {PerspectiveCamera, Vector3} from 'three';
 
@@ -561,15 +561,7 @@ try {
   await writeFile(path.join(output,'dist.sha256'),manifest.sort().join('\n')+'\n');
   server=await preview({root,build:{outDir:temporary},preview:{host:'127.0.0.1',port:0,open:false},logLevel:'warn'});
   url='http://127.0.0.1:'+server.httpServer.address().port;
-  browserServer=await chromium.launchServer({channel:'chrome',args:['--enable-unsafe-swiftshader']});
-  const chrome=browserServer.process();
-  // The macOS updater can retain a departed Chrome's log pipes. The CDP
-  // transport is separate, so close these two readers once Chrome itself exits.
-  if (process.platform === 'darwin') chrome.once('exit', () => {
-    chrome.stdout?.destroy();
-    chrome.stderr?.destroy();
-  });
-  browser=await chromium.connect(browserServer.wsEndpoint());
+  ({browser,browserServer}=await openChrome());
   for(const phase of ['question','ready','effect']) {
     await record('interrupt-'+phase,()=>session({},async p=>{
       if(phase==='question') await p.setViewportSize(portrait);

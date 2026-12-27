@@ -8,7 +8,11 @@
   <title>小兔的光波大街</title>
 </head>
 <body>
-  <main id="app">
+  <div id="startup-help" role="status" style="margin: 2em auto; padding: 0 1em; max-width: 28em; line-height: 1.7; font-family: sans-serif">
+    <strong>小兔的光波大街正在准备…</strong>
+    <p>如果一直停在这里，请用新版浏览器打开试玩包里的「双击开始游戏.html」。网站版请通过网址打开，并允许 JavaScript。</p>
+  </div>
+  <main id="app" hidden>
     <div id="world"></div>
     <canvas id="fx" width="320" height="200" aria-hidden="true"></canvas>
 
@@ -39,6 +43,7 @@
         </button>
         <div class="ticket-rule"><span>自由玩</span></div>
         <div id="resume" class="resume"></div>
+        <div id="storage-notice" class="storage-notice hidden" role="status">可以继续玩，关闭后进度可能丢失。</div>
         <p id="invitation"></p>
         <div id="difficulty" role="group" aria-label="题目难度" aria-describedby="level-note">
           <button id="easy" aria-pressed="false">轻松玩</button>
@@ -52,7 +57,6 @@
       </div>
     </section>
 
-    <div id="storage-notice" class="storage-notice hidden" role="status">这次能继续玩，关掉后可能记不住</div>
     <section id="question" class="question hidden" aria-labelledby="prompt">
       <div class="question-card">
         <div class="qhead"><span id="who"></span><button id="replay" class="round" aria-label="再听一遍">🔊</button></div>

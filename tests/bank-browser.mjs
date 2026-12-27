@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {chromium} from 'playwright-core';
+import {openChrome} from './chrome.mjs';
 import {createServer} from 'vite';
 
 const output=process.env.ARTIFACT_DIR || await mkdtemp(path.join(tmpdir(),'lightstreet-cards-'));
@@ -13,11 +13,11 @@ await mkdir(output,{recursive:true});
 const viewportSizes=[[320,568],[360,640],[390,844],[428,926],[568,320],[640,360],[667,375],[844,390],[812,507],[768,1024],[1024,768],[1366,768]];
 const cases=[[320,'hands-14'],[568,'hands-30'],[390,'world-32'],[390,'world-33'],[390,'hands-27'],[768,'hands-03'],[1024,'hands-12'],[1024,'world-22'],[1024,'en-35']];
 const server=await createServer({cacheDir:temp,server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'warn'});
-let browser;
+let browserServer,browser;
 const errors=[],runs=[];
 try{
   await server.listen();
-  browser=await chromium.launch({channel:'chrome'});
+  ({browser,browserServer}=await openChrome({webgl:false}));
   const page=await browser.newPage({hasTouch:true});
   page.on('pageerror',error=>errors.push(String(error)));
   await page.route('**/src/main.js*',route=>route.fulfill({contentType:'application/javascript',body:`
@@ -29,6 +29,8 @@ try{
     import '/src/style.css?import';
     import '/src/journey.css?import';
     const $=id=>document.getElementById(id);
+    $('startup-help').remove();
+    $('app').hidden=false;
     const bank=journey.flatMap(outing=>outing.steps).filter(q=>q.mode==='bank');
     const clips=[];
     let solved,view;
@@ -119,6 +121,7 @@ try{
 } finally {
   await writeFile(path.join(output,'cards.json'),JSON.stringify({runs,errors},null,2));
   await browser?.close();
+  await browserServer?.close();
   await server.close();
   await rm(temp,{recursive:true,force:true});
 }

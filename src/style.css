@@ -177,17 +177,16 @@ button:disabled { cursor: default; }
 .colored-prop.ribbon { background: linear-gradient(66deg,transparent 41%,currentColor 42% 54%,transparent 55%) 16px 23px/22px 24px no-repeat, linear-gradient(-66deg,transparent 41%,currentColor 42% 54%,transparent 55%) 27px 23px/22px 24px no-repeat; }
 
 .storage-notice {
-  position: fixed;
-  z-index: 7;
-  top: max(68px, calc(env(safe-area-inset-top) + 55px));
-  right: max(16px, env(safe-area-inset-right));
-  max-width: min(260px, 68vw);
-  padding: 7px 12px;
+  margin: 5px auto;
+  padding: 4px;
   border-radius: 14px;
   background: #fff5e4;
   color: #765b41;
   font-size: 13px;
-  pointer-events: none;
+}
+.storage-notice:not(.hidden) + #invitation { display: none; }
+@media (max-height: 360px) and (orientation: landscape) {
+  .storage-notice { padding: 1px; font-size: 12px; margin: 2px auto; }
 }
 .audio-notice { color: #865c36; text-align: center; font-size: 13px; }
 .scene-cue.count-cue { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 5px; }

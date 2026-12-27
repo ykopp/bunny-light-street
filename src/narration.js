@@ -1,6 +1,8 @@
+import {assetURL} from './assets.js';
+
 // One audio element lets a single start gesture unlock the whole outing on iOS.
 export function createNarration(notice) {
-  const audio = new Audio('/audio/silence.mp3');
+  const audio = new Audio(assetURL('audio/silence.mp3'));
   audio.preload = 'auto';
   let timer;
   let current;
@@ -19,7 +21,7 @@ export function createNarration(notice) {
     stop();
     const request = {id};
     current = request;
-    audio.src = '/audio/' + id + '.mp3';
+    audio.src = assetURL('audio/' + id + '.mp3');
     audio.play().catch(() => {
       if (current !== request) return;
       current = undefined;

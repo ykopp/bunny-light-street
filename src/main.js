@@ -15,6 +15,7 @@ import { createProgressStore } from './progress.js';
 import { createStreetGuide } from './street-guide.js';
 import { createFriendControls, joinsAt } from './travel-friends.js';
 import { createNarration } from './narration.js';
+import { assetURL } from './assets.js';
 import { createNeighborhood } from './neighborhood.js';
 import { createStreetScene } from './street-scene.js';
 import { createWaveView } from './wave-view.js';
@@ -34,6 +35,8 @@ import './style.css';
 import './journey.css';
 
 const $ = id => document.getElementById(id);
+$('startup-help').remove();
+$('app').hidden = false;
 const show = (id, visible) => $(id).classList.toggle('hidden', !visible);
 // The gallery paints a dusk backdrop behind the petals. Use the petals alone over the street.
 const transparentPetals = {meta: petals.meta, draw: petals.draw};
@@ -57,7 +60,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
 } catch {
-  showLoadError('这次没能打开街道画面。');
+  showLoadError('街道需要 WebGL 2。请开启浏览器的图形加速，或换个浏览器再试。');
 }
 if (renderer) initialize(renderer);
 
@@ -126,7 +129,7 @@ function initialize(renderer) {
     $('level-note').textContent = descriptions[level];
   }
   function rememberLevel() {
-    try { localStorage.setItem(difficultyKey, level); } catch { show('storage-notice',true); }
+    try { localStorage.setItem(difficultyKey, level); } catch { storageError(); }
   }
   displayLevel();
   for (const id of Object.keys(descriptions)) {
@@ -146,7 +149,7 @@ function initialize(renderer) {
   }
 
 
-  new GLTFLoader().load('/models/bunny-walk.glb', model => {
+  new GLTFLoader().load(assetURL('models/bunny-walk.glb'), model => {
     actor = model.scene;
     const bounds = new THREE.Box3().setFromObject(actor);
     actor.scale.setScalar(streetHeight / bounds.getSize(new THREE.Vector3()).y);
@@ -167,7 +170,7 @@ function initialize(renderer) {
     show('start', true);
     show('journey', true);
     updateResume();
-  }, undefined, () => showLoadError('这次没能加载小兔。'));
+  }, undefined, () => showLoadError('小兔没能加载。请检查网络，或重新解压完整试玩包。'));
 
   function updateResume() {
     const {round,step} = journeyStore.sync();
@@ -581,6 +584,8 @@ function initialize(renderer) {
       $('go').innerHTML = '往前走 <span>➜</span>';
       show('walkbar', true);
       show('go', true);
+      // Keep the notice in the card, clear of gameplay controls on small screens.
+      $(destination === 'welcome' ? 'invitation' : 'finish-home').before($('storage-notice'));
       show('screen', destination === 'welcome');
       show('finish', destination === 'finished');
       updateResume();

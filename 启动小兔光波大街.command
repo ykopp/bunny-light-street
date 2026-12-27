@@ -15,21 +15,18 @@ if page=$(read_homepage); then
   echo "5214 端口已被占用，请先关闭原服务。"
   exit 1
 fi
-if ! command -v node >/dev/null; then
-  echo '请先安装 Node.js 22.12 或更新版本。'
+if ! command -v node >/dev/null || ! node -e 'const [maj,min]=process.versions.node.split(".").map(Number);process.exit(maj>22||maj===22&&min>=12?0:1)'; then
+  echo '请安装 Node.js 22.12 或更新版本。试玩包也可直接打开「双击开始游戏.html」。'
   exit 1
 fi
 if [[ -f package.json ]]; then
   if [[ ! -x node_modules/.bin/vite ]] || ! node -e "process.exit(require('./package.json').devDependencies.vite===require('./node_modules/vite/package.json').version?0:1)"; then
-    npm ci || exit 1
+    npm ci --ignore-scripts || exit 1
   fi
   npm run build || exit 1
 fi
-[[ -f dist/index.html ]] || exit 1
-echo '此入口用于可信家庭网络，只分享游戏成品。按 Control+C 停止。'
-if local_name=$(scutil --get LocalHostName 2>/dev/null); then
-  echo "同一网络可打开 http://${local_name}.local:5214/"
-fi
+[[ -f dist/index.html ]] || { echo '请先完整解压试玩包。'; exit 1; }
+echo '仅本机可以访问。按 Control+C 停止。'
 (
   for attempt in {1..60}; do
     if page=$(read_homepage) && [[ "$page" == *'<title>小兔的光波大街</title>'* ]]; then
@@ -39,4 +36,4 @@ fi
     sleep 0.25
   done
 ) &
-exec node scripts/serve.mjs --lan
+exec node scripts/serve.mjs

@@ -5,7 +5,7 @@ import {mkdtemp, mkdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright-core';
+import {openChrome} from './chrome.mjs';
 import {build, preview, createServer} from 'vite';
 import {journey} from '../src/journey.js';
 
@@ -22,7 +22,7 @@ const levelKey='bunny-light-street-level';
 const classic=JSON.stringify({trip:1,step:2,revision:7,last:5,waves:[8,0,3],puzzles:[0],challenges:[1]});
 const screens=[{width:1024,height:768},{width:768,height:1024},{width:390,height:844}];
 const errors=[],log=[];
-let server,browser,page;
+let server,browserServer,browser,page;
 const shot=name=>page.screenshot({path:path.join(output,name+'.png')});
 const tap=id=>page.locator('#'+id).tap();
 const visible=id=>page.locator('#'+id).waitFor({state:'visible'});
@@ -233,7 +233,7 @@ try {
     server=await preview({...config,preview:{host:'127.0.0.1',port:0,open:false}});
   }
   const url='http://127.0.0.1:'+server.httpServer.address().port+'/'+(fast?'?stepFrames':'');
-  browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+  ({browser,browserServer}=await openChrome());
   page=await browser.newPage({viewport:screens[0],hasTouch:true});
   page.setDefaultTimeout(20000);
   page.on('pageerror',e=>errors.push(String(e)));
@@ -303,6 +303,7 @@ try {
   await writeFile(path.join(output,'journey.json'),JSON.stringify({log,errors},null,2));
   await page?.close();
   await browser?.close();
+  await browserServer?.close();
   server?.httpServer.closeAllConnections();
   await server?.close();
   await rm(temp,{recursive:true,force:true});

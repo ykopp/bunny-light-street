@@ -5,7 +5,7 @@ import {mkdtemp, mkdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright-core';
+import {openChrome} from './chrome.mjs';
 import {build, preview} from 'vite';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -19,7 +19,7 @@ const english = {
 };
 const voice = n=>english[n]?.[0] || 'play-'+n;
 const screens = [{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:568,height:320}];
-let server, browser, page;
+let server, browserServer,browser, page;
 const log=[], errors=[];
 const tap=id=>page.locator('#'+id).tap();
 const shot=name=>page.screenshot({path:path.join(output,name+'.png')});
@@ -133,7 +133,7 @@ try {
   await build(config);
   server=await preview({...config,preview:{host:'127.0.0.1',port:0,open:false}});
   const url='http://127.0.0.1:'+server.httpServer.address().port+'/';
-  browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+  ({browser,browserServer}=await openChrome());
   page=await browser.newPage({viewport:screens[0],hasTouch:true});
   page.setDefaultTimeout(20000);
   page.on('pageerror',e=>errors.push(String(e)));
@@ -236,6 +236,7 @@ try {
 } finally {
   await writeFile(path.join(output,'play.json'),JSON.stringify({log,errors},null,2));
   await browser?.close();
+  await browserServer?.close();
   await server?.close();
   await rm(temp,{recursive:true,force:true});
   console.log('Evidence',output);
